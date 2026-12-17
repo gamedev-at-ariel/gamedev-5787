@@ -2,6 +2,6 @@
 
 ## מטלות
 
+* [מטלה 8](yourgame.pdf)
 * [מטלת רשות - לא להגשה](playwork.pdf)
-* [מטלה מתגלגלת - רכיבים דינמיים](yourgame-dynamic.pdf)
 
