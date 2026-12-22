@@ -127,6 +127,95 @@
 	</section>
 
 	<section>
+		<h2>זרימת הקלט</h2>
+		<ol>
+			<li class="fragment">Update: קוראים את המקלדת והעכבר במחשב המקומי, בכל פריים.</li>
+			<li class="fragment">OnInput: פיוזן מבקש את הקלט, פעם אחת בכל טיק <small>(tick)</small>.</li>
+			<li class="fragment">input.Set(data): מוסרים לפיוזן עותק של הקלט.</li>
+			<li class="fragment">פיוזן שולח את הקלט לשרת / למארח.</li>
+			<li class="fragment">GetInput(out data): השחקן קורא את הקלט, בתוך FixedUpdateNetwork.</li>
+			<li class="fragment">השרת מעדכן את המצב, והתוצאה מגיעה לכל השחקנים <small>(למשל דרך NetworkTransform)</small>.</li>
+		</ol>
+	</section>
+
+	<section>
+		<h2>קלט 1: הגדרת המבנה</h2>
+		<pre dir="ltr" style="direction:ltr; text-align:left"><code class="cs" style="direction:ltr; text-align:left" data-trim>
+public struct NetworkInputData : INetworkInput {
+    public Vector2 moveActionValue;
+    public float lookYaw;
+    public bool shootActionValue;
+    public bool colorActionValue;
+}
+		</code></pre>
+		<ul>
+			<li class="fragment">struct ולא class: הנתונים מועתקים ונשלחים לפי ערך.</li>
+			<li class="fragment">שולחים את <b>כוונת</b> השחקן <small>(לאן לזוז)</small>, ולא את התוצאה <small>(המיקום החדש)</small>. כך קשה יותר לרמות.</li>
+		</ul>
+	</section>
+
+	<section>
+		<h2>קלט 2: איסוף ושליחה</h2>
+		<pre dir="ltr" style="direction:ltr; text-align:left"><code class="cs" style="direction:ltr; text-align:left" data-trim>
+void Update() {
+    if (shootAction.WasPressedThisFrame())
+        inputData.shootActionValue = true;
+}
+
+public override void OnInput(
+        NetworkRunner runner, NetworkInput input) {
+    inputData.moveActionValue = moveAction.ReadValue&lt;Vector2&gt;();
+    input.Set(inputData);
+    inputData.shootActionValue = false;
+}
+		</code></pre>
+		<ul style="font-size:32px">
+			<li class="fragment">קצב הפריימים שונה מקצב הטיקים, ולכן זוכרים כל לחיצה עד ל-OnInput הבא.</li>
+			<li class="fragment">OnInput נקרא רק אם <span dir="ltr">runner.ProvideInput = true</span>.</li>
+		</ul>
+	</section>
+
+	<section>
+		<h2>קלט 3: קריאה וביצוע</h2>
+		<pre dir="ltr" style="direction:ltr; text-align:left"><code class="cs" style="direction:ltr; text-align:left" data-trim>
+public override void FixedUpdateNetwork() {
+    if (GetInput(out NetworkInputData inputData)) {
+        // turn and move the player
+        if (HasStateAuthority &amp;&amp; inputData.shootActionValue) {
+            // Runner.Spawn a ball
+        }
+    }
+}
+		</code></pre>
+		<ul>
+			<li class="fragment">תנועה: מתבצעת גם אצל השחקן המקומי <small>(חיזוי - prediction)</small> וגם אצל השרת.</li>
+			<li class="fragment">יצירת עצמים: רק אצל בעל הסמכות על המצב.</li>
+		</ul>
+	</section>
+
+	<section>
+		<h2>מי מקבל את הקלט?</h2>
+		GetInput מחזירה true רק אצל:
+		<ul>
+			<li class="fragment">בעל הסמכות על הקלט <small>(HasInputAuthority)</small> - השחקן שהעצם שייך לו.</li>
+			<li class="fragment">בעל הסמכות על המצב <small>(HasStateAuthority)</small> - השרת / המארח.</li>
+			<li class="fragment">אצל שאר השחקנים היא מחזירה false; הם רק רואים את התוצאה.</li>
+			<li class="fragment">במצב Shared: אותו שחקן הוא בעל שתי הסמכויות, ולכן הקלט אינו צריך לעבור ברשת.</li>
+		</ul>
+	</section>
+
+	<section>
+		<h2>דוגמה: כיוון המבט</h2>
+		<ol>
+			<li class="fragment">InputRotator: העכבר מסובב את המצלמה המקומית.</li>
+			<li class="fragment">OnInput: זוית המצלמה נשמרת בשדה lookYaw.</li>
+			<li class="fragment">FixedUpdateNetwork: השחקן מסתובב לפי lookYaw, וזז בכיוון המבט.</li>
+			<li class="fragment">FirstPersonCamera: המצלמה עוקבת אחרי מיקום השחקן - רק אם HasInputAuthority.</li>
+			<li class="fragment">ראו סצנה 2c</li>
+		</ol>
+	</section>
+
+	<section>
 		<h2>עדכונים</h2>
 		<ul>
 			<li class="fragment">FixedUpdateNetwork: עדכון בצורה עקבית <small>(במקום Update, FixedUpdate)</small>.</li>
