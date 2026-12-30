@@ -1,0 +1,529 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+
+		<title>פיתוח משחקי מחשב - אנליטיקס</title>
+
+		<link rel="stylesheet" href="../revealjs/css/reset.css" />
+		<link rel="stylesheet" href="../revealjs/css/reveal.css" />
+		<link rel="stylesheet" href="../revealjs/css/theme/black.css" />
+		<link rel="stylesheet" href="../revealjs/lib/css/monokai.css" />		<!-- Theme used for syntax highlighting of code -->
+
+		<link rel="stylesheet" href="../utils/slides.css" />
+		<style>
+			.reveal { font-size: 34px; }
+			.reveal h1, .reveal h2 { text-transform: none; }
+			.reveal [dir="ltr"] { direction: ltr; unicode-bidi: isolate; }   /* English inside Hebrew text keeps its own direction */
+			.reveal pre { width: 100%; margin: 8px 0; font-size: 18px; text-align: left; }
+			.reveal pre code { max-height: 560px; padding: 10px; }
+			.reveal table { font-size: 26px; width: 100%; }
+			.reveal ul, .reveal ol { margin-top: 10px; margin-bottom: 18px; }
+			.reveal svg { pointer-events: none; }   /* A click on a diagram goes to the slide, and advances it */
+		</style>
+	</head>
+<body>
+
+<div class="reveal">
+<div class="slides">
+
+<section class="firstslide">
+	<h1>פיתוח
+	<br/>
+		משחקי מחשב</h1>
+	<h2>אנליטיקס - ללמוד ממה ששחקנים עושים</h2>
+	<p>אראל סגל-הלוי</p>
+</section>
+
+
+<!-- ===================== חלק א: מהו אנליטיקס ===================== -->
+
+<section>
+	<h1>מהו אנליטיקס?</h1>
+	<p>איסוף שיטתי של נתונים על מה ששחקנים <b>עושים</b> במשחק, וניתוח שלהם כדי <b>להחליט</b> איך לשפר אותו.</p>
+	<br/>
+	<ul>
+		<li>המשחק שולח הודעה קצרה בכל פעם שקורה משהו חשוב.</li>
+		<li>ההודעות מכל השחקנים נאספות בשרת.</li>
+		<li>המפתחים שואלים שאלות על הנתונים, ומשנים את המשחק.</li>
+	</ul>
+	<br/>
+</section>
+
+<section>
+	<h2>למה צריך את זה?</h2>
+	<p>המפתחים הם הבודקים הגרועים ביותר של המשחק שלהם: הם כבר יודעים מה צריך לעשות.</p>
+	<br/>
+	<table>
+		<tr><th>שיטה</th><th>מה לומדים</th><th>מה לא רואים</th></tr>
+		<tr><td>תצפית על שחקנים<br/>(play-test)</td><td><b>למה</b> שחקן התבלבל, השתעמם או נהנה</td><td>רק מעט שחקנים, והם יודעים שמסתכלים עליהם</td></tr>
+		<tr><td>בדיקות עם בוטים</td><td>האם אפשר לנצח, ואיך פרמטר משפיע על הקושי</td><td>הבוט עושה רק מה שתיכנתנו אותו לעשות</td></tr>
+		<tr><td>אנליטיקס</td><td><b>מה</b> עושים הרבה שחקנים, בבית, בלי שמסתכלים עליהם</td><td>למה הם עושים את זה</td></tr>
+	</table>
+	<br/>
+	<p>השיטות משלימות זו את זו.</p>
+</section>
+
+<section>
+	<h2>שני סוגים של מדדים</h2>
+	<p class="blue">מדדים כלליים - קיימים בכל משחק:</p>
+	<ul class="smaller">
+		<li><b>שחקנים פעילים</b> (<span dir="ltr">DAU, MAU</span>) - כמה שחקנים שונים שיחקו ביום או בחודש.</li>
+		<li><b>שימור</b> (<span dir="ltr">Retention D1, D7, D30</span>) - כמה אחוז חזרו אחרי יום, שבוע, חודש.</li>
+		<li><b>אורך ביקור</b> (<span dir="ltr">session length</span>) - כמה זמן משחקים ברצף.</li>
+	</ul>
+	<br/>
+	<p class="blue">מדדים של המשחק שלכם - רק אתם יכולים להגדיר:</p>
+	<ul class="smaller">
+		<li>באיזה שלב נפסלים? באיזה נשק לא משתמשים? מי נוטש, ומתי?</li>
+	</ul>
+	<br/>
+	<p>המדדים הכלליים יכולים להראות <b>שיש</b> בעיה. המדדים שלכם עוזרים למצוא <b>איפה</b> היא.</p>
+</section>
+
+<section>
+	<h2>קודם כל - השחקן</h2>
+	<p>מאחורי הנתונים יש אנשים. לכן:</p>
+	<ol>
+		<li><b>מבקשים הסכמה</b> לפני שאוספים, בשפה פשוטה.</li>
+		<li><b>אפשר לסרב</b> ועדיין לשחק.</li>
+		<li><b>אוספים רק מה שצריך</b> כדי לענות על השאלות. בלי שמות, כתובות או טקסט חופשי.</li>
+		<li><b>אומרים את האמת</b> במדיניות הפרטיות, ומעדכנים אותה כשמשהו משתנה.</li>
+	</ol>
+	<br/>
+	<p class="medium">(במדינות רבות זו גם חובה חוקית, למשל לפי תקנות ה-<span dir="ltr">GDPR</span> באירופה. על משחקים לילדים חלים כללים מחמירים יותר.)</p>
+</section>
+
+
+<!-- ===================== חלק ב: התהליך ===================== -->
+
+<section>
+	<h1>התהליך</h1>
+	<svg viewBox="0 0 960 300" width="100%" role="img" aria-label="מעגל: שאלה, אירועים, איסוף, ניתוח, שינוי, וחזרה לשאלה">
+		<defs>
+			<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8f8"/></marker>
+		</defs>
+		<g fill="#223" stroke="#88f" stroke-width="3">
+			<rect x="800" y="70" width="150" height="90" rx="12"/>
+			<rect x="605" y="70" width="150" height="90" rx="12"/>
+			<rect x="410" y="70" width="150" height="90" rx="12"/>
+			<rect x="215" y="70" width="150" height="90" rx="12"/>
+			<rect x="20"  y="70" width="150" height="90" rx="12"/>
+		</g>
+		<g fill="white" font-size="28" text-anchor="middle">
+			<text x="875" y="126">1. שאלה</text>
+			<text x="680" y="126">2. אירועים</text>
+			<text x="485" y="126">3. איסוף</text>
+			<text x="290" y="126">4. ניתוח</text>
+			<text x="95"  y="126">5. שינוי</text>
+		</g>
+		<g stroke="#8f8" stroke-width="4" fill="none" marker-end="url(#arrow)">
+			<line x1="798" y1="115" x2="760" y2="115"/>
+			<line x1="603" y1="115" x2="565" y2="115"/>
+			<line x1="408" y1="115" x2="370" y2="115"/>
+			<line x1="213" y1="115" x2="175" y2="115"/>
+			<path d="M95,162 C95,275 875,275 875,166"/>
+		</g>
+		<text x="485" y="285" fill="#8f8" font-size="26" text-anchor="middle">האם השינוי עזר?</text>
+	</svg>
+</section>
+
+<section>
+	<h2>שלב 1: לשאול שאלה</h2>
+	<p>שאלה טובה היא שאלה שהתשובה עליה <b>תשנה משהו במשחק</b>.</p>
+	<br/>
+	<table>
+		<tr><th>שאלה חלשה</th><th>שאלה טובה</th><th>מה אפשר לשנות</th></tr>
+		<tr><td>האם המשחק כיפי?</td><td>כמה שחקנים מתחילים משחק נוסף אחרי הפסד?</td><td>העונש על הפסד</td></tr>
+		<tr><td>כמה פעמים קפצו?</td><td>באיזה בור נופלים הכי הרבה?</td><td>רוחב הבור</td></tr>
+		<tr><td>האם השחקנים מבינים?</td><td>כמה שחקנים סיימו את שלב ההדרכה?</td><td>שלב ההדרכה</td></tr>
+	</table>
+	<br/>
+	<p class="green">המבחן: "אם התשובה תהיה X, נשנה את Y".</p>
+</section>
+
+<section>
+	<h2>שלב 2: לתכנן אירועים</h2>
+	<p><b>אירוע</b> (event) = משהו שקרה במשחק: שם + פרמטרים. המערכת מוסיפה את הזמן ומזהה אנונימי של השחקן.</p>
+	<pre dir="ltr"><code class="json">playerDied  { "level": 3, "cause": "lava", "livesLeft": 1, "seconds": 42.5 }</code></pre>
+	<ul>
+		<li><b>הולכים אחורה מהשאלה:</b> איזה גרף יענה עליה? אילו פרמטרים צריך בשבילו?</li>
+		<li><b>שולחים עובדות ולא מסקנות:</b> "נפסל בשלב 3", לא "שלב 3 קשה".</li>
+		<li><b>שולחים גם את ההצלחות:</b> בלי לדעת כמה ניסו, אי אפשר לחשב אחוזים.</li>
+		<li><b>שמות אחידים</b> בכל האירועים. קובעים אותם מראש, בטבלה.</li>
+		<li><b>מעט אירועים:</b> לא בכל פריים, ולא בכל צעד.</li>
+	</ul>
+</section>
+
+<section>
+	<h2>שלב 3: לאסוף</h2>
+	<ol>
+		<li>מוסיפים את שליחת האירועים לקוד.</li>
+		<li>בודקים ב<b>סביבת פיתוח</b> נפרדת, כדי שהמשחקים של המפתחים לא יתערבבו עם אלה של השחקנים.</li>
+		<li>משווים: שיחקתי משחק אחד ונפסלתי פעמיים. האם זה מה שהגיע לשרת?</li>
+		<li>מפרסמים את המשחק, ומחכים שיצטברו מספיק שחקנים.</li>
+	</ol>
+	<br/>
+</section>
+
+<section>
+	<h2>שלב 4: לנתח</h2>
+	<table>
+		<tr><th>כלי</th><th>על איזו שאלה הוא עונה</th></tr>
+		<tr><td><b>משפך</b> (funnel)</td><td>כמה שחקנים הגיעו לכל שלב, ואיפה הם נושרים?</td></tr>
+		<tr><td><b>חלוקה לקבוצות</b></td><td>האם זה שונה בין שלבים, מכשירים או גרסאות?</td></tr>
+		<tr><td><b>התפלגות</b></td><td>האם כולם דומים, או שיש שתי קבוצות שונות של שחקנים?</td></tr>
+		<tr><td><b>מפת חום</b> (heat map)</td><td>איפה במפה זה קורה?</td></tr>
+	</table>
+	<br/>
+</section>
+
+<!--section>
+	<h2>מלכודות בניתוח</h2>
+	<ul>
+		<li>ממוצע לבדו עלול להטעות: אם חצי מהשחקנים נוטשים אחרי דקה וחצי משחקים 19 דקות, הממוצע הוא 10 דקות - ואף אחד לא שיחק 10 דקות.</li>
+		<li><b>ספירה בלי אחוזים.</b> בשלב 1 נפסלו הכי הרבה פעמים - אולי רק כי כולם שיחקו בו.</li>
+		<li><b>מי שנשאר.</b> לשלבים האחרונים מגיעים רק השחקנים הטובים, ולכן הם נראים קלים.</li>
+		<li><b>מתאם אינו סיבה.</b> מי שקנה חרב משחק יותר - אולי הוא קנה אותה כי הוא אוהב את המשחק.</li>
+		<li><b>מדגם קטן.</b> 3 מתוך 5 שחקנים זה לא "60% מהשחקנים".</li>
+		<li><b>שיפור המדד במקום המשחק.</b> אפשר להאריך את זמן המשחק גם על ידי הליכה משעממת.</li>
+	</ul>
+</section-->
+
+<section>
+	<h2>שלב 5: לשנות, ולבדוק שוב</h2>
+	<ol>
+		<li>משנים <b>דבר אחד</b>. .</li>
+		<li>משערים מראש איזה מדד אמור להשתנות, ובאיזה כיוון.</li>
+		<li>בוחרים גם מדד <b>שאסור שיתקלקל</b>.</li>
+		<li>משווים בין הגרסאות.</li>
+	</ol>
+	<br/>
+	<p><b>ניסוי <span dir="ltr">A/B</span>:</b> כל שחקן מקבל באקראי גרסה א או ב, באותו זמן. כך ההבדל בין הקבוצות נובע מהשינוי, ולא מכך שהשבוע הגיעו שחקנים אחרים.</p>
+</section>
+
+
+<!-- ===================== חלק ג: המשחק ===================== -->
+
+<section>
+	<h2>דוגמה: שליח בארץ ישראל</h2>
+	<table>
+		<tr>
+			<td>
+				<ul>
+					<li>השחקן אוסף <b>5 מגילות</b> ב-5 כפרים.</li>
+					<li>בכל כפר יש <b>שומר</b>, שמסייר ורודף אחרי השחקן כשהוא מתקרב.</li>
+					<li>יש <b>3 חיים</b>. מי שנתפס חוזר לנקודת ההתחלה.</li>
+				</ul>
+				<br/>
+				<p class="medium">(הסצינה: <code dir="ltr">Scenes/6-game/israel-courier</code>)</p>
+			</td>
+			<td style="width:400px"><img src="slides-analytics-map.png" alt="מפת המשחק: נקודת ההתחלה וחמשת הכפרים" style="height:540px; margin:0; border:none" /></td>
+		</tr>
+	</table>
+</section>
+
+<section>
+	<h2>שלב 1: השאלות שלנו</h2>
+	<table>
+		<tr><th>שאלה</th><th>למה דווקא היא?</th><th>מה אפשר לשנות</th></tr>
+		<tr><td>איזה כפר קשה מדי?</td><td>לכל השומרים אותה מהירות ואותו רדיוס ראייה, אבל הסביבה שונה</td><td>המסלול או הרדיוס של השומר</td></tr>
+		<tr><td>האם העונש על תפיסה גדול מדי?</td><td>מכפר 4 חוזרים 16 צעדים, מכפר 5 חוזרים 35</td><td>לחזור לכפר האחרון ולא להתחלה</td></tr>
+		<tr><td>האם שחקנים נוטשים באמצע?</td><td>המשחק מודיע רק על ניצחון או הפסד</td><td>מפה קטנה יותר, פחות מגילות</td></tr>
+		<tr><td>האם שחקנים משתפרים?</td><td>אחרי הפסד צריך להתחיל הכל מחדש</td><td>משחק ראשון קל יותר</td></tr>
+	</table>
+</section>
+
+<section>
+	<h2>שלב 2: האירועים שלנו</h2>
+	<table>
+		<tr><th>אירוע</th><th>מתי</th><th>פרמטרים</th></tr>
+		<tr><td dir="ltr">runStarted</td><td>המשחק מתחיל</td><td dir="ltr">runNumber - מספר סידורי של הריצה של השחקן</td></tr>
+		<tr><td dir="ltr">scrollCollected</td><td>נאספה מגילה</td><td dir="ltr">village, scrollsLeft</td></tr>
+		<tr><td dir="ltr">playerCaught</td><td>שומר תפס את השחקן</td><td dir="ltr">village, tileX, tileY, livesLeft, scrollsLeft</td></tr>
+		<tr><td dir="ltr">runEnded</td><td>ניצחון או הפסד</td><td dir="ltr">result, livesLeft, scrollsLeft</td></tr>
+	</table>
+	<br/>
+	<p>ובכל אירוע: <code dir="ltr">runId, runSeconds, playerType, gameVariant</code></p>
+	<ul class="smaller">
+		<li>שימו לב: יוניטי כבר שולחת  <code dir="ltr">gameStarted</code> ו-<code dir="ltr">gameEnded</code>, אבל זה מתייחס להפעלה של האפליקציה, ולא להרצה חוזרת בתוך האפליקציה.</li>
+		<li><code dir="ltr">runId</code> מחבר בין האירועים של אותה הרצה; הוא מתחלף כשהשחקן לוחץ על R כדי לנסות שוב.
+		gameVariant - א או ב;
+		playerType - בוט או אמיתי.
+		</li>
+		<li><b>נטישה</b> היא משחק שיש לו התחלה ואין לו סוף. לא צריך בשבילה אירוע.</li>
+	</ul>
+</section>
+
+<section>
+	<h2>שלב 3א: הכנה ב-<span dir="ltr">Unity Cloud</span></h2>
+	<ol>
+		<li>נרשמים ל<a href="https://cloud.unity.com">ענן של יוניטי</a> ויוצרים פרוייקט.</li>
+		<li>מחברים אליו את המשחק:<br/><span dir="ltr">Edit - Project Settings - Services</span></li>
+		<li>מתקינים את החבילה:<br/><span dir="ltr">Window - Package Manager - Unity Registry - Analytics</span></li>
+		<li>יוצרים סביבת פיתוח. באתר:<br/><span dir="ltr">Projects - (project) - Environments - Add Environment - development</span></li>
+	</ol>
+	<br/>
+	<p class="medium">(סביבת <code dir="ltr">production</code> קיימת מראש. השירות חינמי עד 50,000 שחקנים פעילים בחודש. לא להתקין את <span dir="ltr">Analytics Library</span> - זו המערכת הישנה.)</p>
+</section>
+
+<section>
+	<h2>שלב 3ב: הגדרת האירועים בענן</h2>
+	<p>יוניטי מקבלת רק אירועים שהוגדרו מראש. באתר, בסביבת <code dir="ltr">development</code>:</p>
+	<ol>
+		<li><span dir="ltr">Analytics - Event Manager - Add New - Custom Event</span></li>
+		<li>שם ותיאור: <code dir="ltr">playerCaught</code></li>
+		<li>לכל פרמטר: <span dir="ltr">Assign Parameter - Create New Parameter</span>, עם שם וסוג.</li>
+		<li>מוודאים שהאירוע במצב <span dir="ltr">Enabled</span>.</li>
+		<li>כשהכל עובד: <span dir="ltr">Copy to Environment - production</span></li>
+	</ol>
+	<br/>
+	<ul class="smaller">
+		<li>השם והסוג חייבים להתאים <b>בדיוק</b> לקוד, כולל אותיות גדולות וקטנות.</li>
+		<li>אי אפשר למחוק אירוע או פרמטר, רק להשבית אירוע. לכן מתכננים קודם בטבלה.</li>
+	</ul>
+	<p class="medium">(הסוגים: <code dir="ltr">village, tileX, tileY, livesLeft, scrollsLeft, runNumber</code> - מספר שלם; <code dir="ltr">runSeconds</code> - <span dir="ltr">float</span>; השאר - מחרוזת.)</p>
+</section>
+
+<section>
+	<h2>שלב 3ג: מסך הסכמה</h2>
+	<p>סצינה חדשה, לפני המשחק, עם שני כפתורים:</p>
+	<pre dir="ltr"><code class="cs">public async void OnAgree() {
+    try {
+        var options = new InitializationOptions();
+        options.SetEnvironmentName(
+            Application.isEditor ? "development" : "production");
+        await UnityServices.InitializeAsync(options);
+        EndUserConsent.SetConsentState(new ConsentState {
+            AnalyticsIntent = ConsentStatus.Granted
+        });
+    } catch (Exception e) {
+        Debug.LogException(e);   // No network? Play anyway
+    }
+    SceneManager.LoadScene("israel-courier");
+}
+
+public void OnDecline() {
+    SceneManager.LoadScene("israel-courier");
+}</code></pre>
+	<ul class="smaller">
+		<li>לפני ההסכמה - שום אירוע לא נרשם.</li>
+		<li>בעורך שולחים ל-<code dir="ltr">development</code>, ובמשחק שפורסם ל-<code dir="ltr">production</code>.</li>
+	</ul>
+</section>
+
+<section>
+	<h2>שלב 3ד: המשחק מודיע מה קרה</h2>
+	<p>המשחק לא יודע על אנליטיקס. הוא רק מודיע:</p>
+	<pre dir="ltr"><code class="cs">// Lives.cs
+public UnityEvent&lt;GameObject&gt; onCaught = new();
+
+public void TakeHit(GameObject guard) {
+    if (lives &lt;= 0 || invulnerableLeft &gt; 0)
+        return;
+    lives--;
+    invulnerableLeft = invulnerableSeconds;
+    onCaught.Invoke(guard);   // Before the respawn!
+    onLivesChanged.Invoke(lives);
+    if (lives &gt; 0)
+        onHit.Invoke();
+    else
+        onDeath.Invoke();
+}</code></pre>
+	<p class="smaller"><b>למה לא להשתמש ב-<code dir="ltr">onHit</code> הקיים?</b> כי הוא מחזיר את השחקן להתחלה <b>לפני</b> שהקוד שלנו נקרא. כל התפיסות היו נרשמות בנקודת ההתחלה.</p>
+	<p class="medium">(באותו אופן: <code dir="ltr">Damager</code> קורא ל-<code dir="ltr">TakeHit(gameObject)</code>, ול-<code dir="ltr">Collector</code> מוסיפים אירוע <code dir="ltr">onCollected</code> עם המגילה שנאספה.)</p>
+</section>
+
+<section>
+	<h2>שלב 3ה: רכיב אחד שמקשיב</h2>
+	<p>רכיב חדש בסצינה, <code dir="ltr">CourierAnalytics</code>. כל הקשר לאנליטיקס נמצא בו:</p>
+	<pre dir="ltr"><code class="cs">void Start() {
+    runId = Guid.NewGuid().ToString();
+    startTime = Time.time;
+    runNumber++;
+
+    collector.onCollected.AddListener(SendScrollCollected);
+    lives.onCaught.AddListener(SendPlayerCaught);
+    collector.onAllCollected.AddListener(() =&gt; SendRunEnded("won"));
+    lives.onDeath.AddListener(() =&gt; SendRunEnded("lost"));
+
+    Send(new CustomEvent("runStarted") { { "runNumber", runNumber } });
+}</code></pre>
+	<ul class="smaller">
+		<li>הסצינה נטענת מחדש אחרי כל משחק, ולכן <code dir="ltr">Start</code> רץ פעם אחת בכל משחק, ו-<code dir="ltr">runId</code> מתחלף.</li>
+		<li><code dir="ltr">runNumber</code> הוא משתנה סטטי, ולכן הוא נשמר בין הטעינות.</li>
+	</ul>
+</section>
+
+<section>
+	<h2>שלב 3ו: שליחת אירוע</h2>
+	<pre dir="ltr"><code class="cs">void SendPlayerCaught(GameObject guard) {
+    Vector3Int tile = tilemap.WorldToCell(lives.transform.position);
+    Send(new CustomEvent("playerCaught") {
+        { "village", Village(guard) },
+        { "tileX", tile.x },
+        { "tileY", tile.y },
+        { "livesLeft", lives.Current },
+        { "scrollsLeft", collector.Remaining }
+    });
+    Flush();
+}
+
+// "Guard3", "Scroll3" -&gt; 3
+int Village(GameObject o) =&gt; o.name[^1] - '0';
+
+void Send(CustomEvent e) {
+    if (!IsActive) return;   // No consent: play without analytics
+    e["runId"] = runId;
+    e["runSeconds"] = Time.time - startTime;
+    e["playerType"] = playerType;
+    e["gameVariant"] = gameVariant;
+    AnalyticsService.Instance.RecordEvent(e);
+}</code></pre>
+	<p class="medium">(<code dir="ltr">IsActive</code> בודק ש-<code dir="ltr">UnityServices.State</code> הוא <code dir="ltr">Initialized</code>. האירועים נשלחים לשרת פעם בדקה; <code dir="ltr">Flush</code> שולח מיד, למקרה שהשחקן יסגור את הדפדפן.)</p>
+</section>
+
+<section>
+	<h2>שלב 3ז: האם האירועים הגיעו?</h2>
+	<ol>
+		<li><b>בעורך:</b> <span dir="ltr">Services - Analytics - Debug Panel</span> מראה כל אירוע שנרשם.</li>
+		<li><b>בענן:</b> <span dir="ltr">Analytics - Event Browser</span>. האירועים מופיעים אחרי 5-15 דקות.</li>
+		<li><b>אירועים שנדחו:</b> הלשונית <span dir="ltr">Invalid Events</span> מראה גם את הסיבה.</li>
+	</ol>
+	<br/>
+	<p class="green">תרגיל: שלחו בכוונה אירוע שבו <code dir="ltr">tileX</code> הוא מחרוזת. מצאו אותו, וקראו למה הוא נדחה.</p>
+	<br/>
+	<p class="medium">(הגרפים מתעדכנים אחרי שעה לפחות, וטבלאות ה-<span dir="ltr">SQL</span> כל שעה עד שעתיים. לכן מנתחים בשיעור הבא, אחרי שכולם שיחקו.)</p>
+</section>
+
+<section>
+	<h2>שלב 4א: איפה נושרים?</h2>
+	<p><span dir="ltr">Analytics - Funnels - New Funnel</span></p>
+	<ol>
+		<li><code dir="ltr">runStarted</code></li>
+		<li><code dir="ltr">scrollCollected</code>, עם <code dir="ltr">scrollsLeft = 4</code></li>
+		<li><code dir="ltr">scrollCollected</code>, עם <code dir="ltr">scrollsLeft = 3</code></li>
+		<li>וכן הלאה, עד <code dir="ltr">scrollsLeft = 0</code></li>
+	</ol>
+	<br/>
+	<p>בכל שלב רואים כמה שחקנים הגיעו אליו, כמה אחוז נשרו, וכמה זמן זה לקח.</p>
+	<br/>
+	<p><b>שימו לב:</b> המשפך סופר <b>שחקנים</b>, לא משחקים. מי שהפסיד ארבע פעמים ואז ניצח נספר כמי שסיים.</p>
+</section>
+
+<section>
+	<h2>שלב 4ב: איזה כפר הכי קשה?</h2>
+	<p>ניסיון ראשון, ב-<span dir="ltr">Analytics - Data Explorer</span>: כמה אירועי <code dir="ltr">playerCaught</code> יש בכל <code dir="ltr">village</code>?</p>
+	<br/>
+	<table>
+		<tr><th>כפר</th><th>תפיסות</th><th class="fragment" data-fragment-index="1">משחקים שניסו</th><th class="fragment" data-fragment-index="1">אחוז המשחקים שבהם נתפסו</th></tr>
+		<tr><td>4</td><td>55</td><td class="fragment" data-fragment-index="1">100</td><td class="fragment" data-fragment-index="1">40%</td></tr>
+		<tr><td>5</td><td>16</td><td class="fragment" data-fragment-index="1">20</td><td class="fragment" data-fragment-index="1"><b>70%</b></td></tr>
+	</table>
+	<p class="medium">(מספרים מומצאים, לצורך ההדגמה.)</p>
+	<br/>
+	<p>לפי מספר התפיסות, כפר 4 נראה הכי קשה.</p>
+	<p class="fragment" data-fragment-index="1">אבל כפר 5 הוא הרחוק ביותר, ומעטים מגיעים אליו. מי שמגיע - בדרך כלל נתפס.</p>
+	<br/>
+	<p class="fragment green" data-fragment-index="2">תמיד לשאול: מתוך כמה?</p>
+</section>
+
+<section>
+	<h2>שלב 4ג: התשובה ב-<span dir="ltr">SQL</span></h2>
+	<p><span dir="ltr">Analytics - SQL Data Explorer</span></p>
+	<pre dir="ltr"><code class="sql">WITH tries AS (
+  SELECT EVENT_JSON:runId::STRING    AS run_id,
+         EVENT_JSON:village::INTEGER AS village,
+         MAX(IFF(EVENT_NAME = 'playerCaught', 1, 0)) AS caught
+  FROM EVENTS
+  WHERE EVENT_NAME IN ('playerCaught', 'scrollCollected')
+    AND EVENT_DATE &gt; CURRENT_DATE - 14
+  GROUP BY 1, 2
+)
+SELECT village,
+       COUNT(*)    AS runs_that_tried,
+       AVG(caught) AS share_caught
+FROM tries
+GROUP BY village
+ORDER BY village</code></pre>
+	<ul class="smaller">
+		<li>"ניסיון" = משחק שבו השחקן נתפס בכפר, או אסף בו את המגילה.</li>
+		<li>הפרמטרים שלנו נמצאים בתוך <code dir="ltr">EVENT_JSON</code>. הסימן <code dir="ltr">::</code> קובע את הסוג.</li>
+		<li>עם <code dir="ltr">tileX, tileY</code> אפשר לצייר באותה דרך מפת חום של התפיסות.</li>
+	</ul>
+</section>
+
+<section>
+	<h2>שלב 5: מה משנים?</h2>
+	<p>נניח שמצאנו שכפר 5 קשה מדי. לפני שמשנים, ממלאים:</p>
+	<br/>
+	<table>
+		<tr><th>מה ראינו</th><td>רוב מי שמגיע לכפר 5 נתפס שם</td></tr>
+		<tr><th>הסברים אפשריים</th><td>המסלול של השומר עובר על המגילה? השחקן מגיע עם חיים אחרונים?</td></tr>
+		<tr><th>שינוי אחד</th><td>להזיז נקודה אחת במסלול של שומר 5</td></tr>
+		<tr><th>מה אמור להשתנות</th><td>אחוז הנתפסים בכפר 5 יירד</td></tr>
+		<tr><th>מה אסור שיתקלקל</th><td>המשחק לא נעשה קל מדי: אחוז הניצחונות לא קופץ</td></tr>
+	</table>
+	<br/>
+	<p>קודם בודקים עם הבוטים, שזה מהיר וזול. אחר כך עם שחקנים.</p>
+	<p class="medium">(בקוד: <code dir="ltr">CarefulBotBalanceTest</code>, על אותם זרעים, לפני השינוי ואחריו.)</p>
+</section>
+
+<section>
+	<h2>האם השינוי עזר?</h2>
+	<p>חצי מהשחקנים מקבלים את המשחק המקורי, וחצי את המשחק החדש. הפרמטר <code dir="ltr">gameVariant</code> אומר מי קיבל מה.</p>
+	<br/>
+	<p><b>כמה שחקנים צריך?</b> כדי לזהות עלייה באחוז הניצחונות מ-50% ל-70% צריך בערך <b>93 שחקנים בכל קבוצה</b>.</p>
+	<br/>
+	<p>יש לנו פחות? אפשר:</p>
+	<ul>
+		<li>לבדוק שינוי גדול, ולא שינוי עדין.</li>
+		<li>לבחור מדד מפורט יותר, למשל כמה מגילות נשארו.</li>
+		<li>להשלים בתצפית על שחקנים: אנליטיקס מראה איפה, ותצפית מראה למה.</li>
+	</ul>
+	<p class="medium">(החישוב: רמת מובהקות 5%, עוצמה 80%.)</p>
+</section>
+
+<section>
+	<h1>סיכום</h1>
+	<ol>
+		<li><b>שאלה</b> - כזו שהתשובה עליה תשנה משהו במשחק.</li>
+		<li><b>אירועים</b> - מעט, עם שמות אחידים, כולל ההצלחות.</li>
+		<li><b>איסוף</b> - בהסכמה, ואחרי בדיקה בסביבת פיתוח.</li>
+		<li><b>ניתוח</b> - תמיד לשאול "מתוך כמה?".</li>
+		<li><b>שינוי</b> - אחד בכל פעם, עם תחזית כתובה מראש.</li>
+	</ol>
+	<br/>
+	<p class="green">הנתונים אומרים מה קורה. ההחלטה מה לעשות נשארת שלכם.</p>
+</section>
+
+<section>
+	<h1>עכשיו תורכם</h1>
+	<p>במשחק שלכם:</p>
+	<ol>
+		<li>כתבו שלוש שאלות, ולכל אחת - מה תשנו לפי התשובה.</li>
+		<li>תכננו טבלת אירועים, והגדירו אותם בענן.</li>
+		<li>הוסיפו מסך הסכמה, ושלחו את האירועים מהקוד.</li>
+		<li>תנו לאנשים לשחק, והציגו ממצא אחד.</li>
+		<li>הציעו שינוי אחד, ומה הוא אמור לשפר.</li>
+	</ol>
+	<br/>
+	<p class="medium">לקריאה נוספת, באנגלית:
+		<a href="https://learn.unity.com/course/unity-analytics/tutorial/create-and-interpret-basic-analytics-reports?version=6.3">בניית דוחות</a>,
+		<a href="https://docs.unity.com/en-us/analytics/events/custom-event">הגדרת אירועים</a>,
+		<a href="https://docs.unity.com/en-us/analytics/funnels/create-funnels">משפכים</a>,
+		<a href="https://docs.unity.com/en-us/analytics/sql-data-explorer/sql-data-explorer-tables">טבלאות SQL</a>,
+		<a href="https://docs.unity.com/ugs/en-us/manual/analytics/manual/faq">שאלות נפוצות</a>.
+	</p>
+</section>
+
+</div>
+</div>
+
+
+<script src="../revealjs/js/reveal.js"></script>
+<script src="../utils/slides.js"></script>
+
+</body>
+</html>
