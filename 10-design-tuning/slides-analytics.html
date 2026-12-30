@@ -406,6 +406,8 @@ void Send(CustomEvent e) {
 		<li><code dir="ltr">scrollCollected</code>, עם <code dir="ltr">scrollsLeft = 3</code></li>
 		<li>וכן הלאה, עד <code dir="ltr">scrollsLeft = 0</code></li>
 	</ol>
+	<p>Apply</p>
+	<p>Save Funnel</p>
 	<br/>
 	<p>בכל שלב רואים כמה שחקנים הגיעו אליו, כמה אחוז נשרו, וכמה זמן זה לקח.</p>
 	<br/>
@@ -418,8 +420,8 @@ void Send(CustomEvent e) {
 	<br/>
 	<table>
 		<tr><th>כפר</th><th>תפיסות</th><th class="fragment" data-fragment-index="1">משחקים שניסו</th><th class="fragment" data-fragment-index="1">אחוז המשחקים שבהם נתפסו</th></tr>
-		<tr><td>4</td><td>55</td><td class="fragment" data-fragment-index="1">100</td><td class="fragment" data-fragment-index="1">40%</td></tr>
-		<tr><td>5</td><td>16</td><td class="fragment" data-fragment-index="1">20</td><td class="fragment" data-fragment-index="1"><b>70%</b></td></tr>
+		<tr><td>4</td><td>55</td><td class="fragment" data-fragment-index="1">100</td><td class="fragment" data-fragment-index="1">55%</td></tr>
+		<tr><td>5</td><td>16</td><td class="fragment" data-fragment-index="1">20</td><td class="fragment" data-fragment-index="1"><b>80%</b></td></tr>
 	</table>
 	<p class="medium">(מספרים מומצאים, לצורך ההדגמה.)</p>
 	<br/>
@@ -432,7 +434,8 @@ void Send(CustomEvent e) {
 <section>
 	<h2>שלב 4ג: התשובה ב-<span dir="ltr">SQL</span></h2>
 	<p><span dir="ltr">Analytics - SQL Data Explorer</span></p>
-	<pre dir="ltr"><code class="sql">WITH tries AS (
+	<pre dir="ltr"><code class="sql">
+WITH tries AS (
   SELECT EVENT_JSON:runId::STRING    AS run_id,
          EVENT_JSON:village::INTEGER AS village,
          MAX(IFF(EVENT_NAME = 'playerCaught', 1, 0)) AS caught
@@ -446,7 +449,8 @@ SELECT village,
        AVG(caught) AS share_caught
 FROM tries
 GROUP BY village
-ORDER BY village</code></pre>
+ORDER BY village
+</code></pre>
 	<ul class="smaller">
 		<li>"ניסיון" = משחק שבו השחקן נתפס בכפר, או אסף בו את המגילה.</li>
 		<li>הפרמטרים שלנו נמצאים בתוך <code dir="ltr">EVENT_JSON</code>. הסימן <code dir="ltr">::</code> קובע את הסוג.</li>
@@ -474,15 +478,7 @@ ORDER BY village</code></pre>
 	<h2>האם השינוי עזר?</h2>
 	<p>חצי מהשחקנים מקבלים את המשחק המקורי, וחצי את המשחק החדש. הפרמטר <code dir="ltr">gameVariant</code> אומר מי קיבל מה.</p>
 	<br/>
-	<p><b>כמה שחקנים צריך?</b> כדי לזהות עלייה באחוז הניצחונות מ-50% ל-70% צריך בערך <b>93 שחקנים בכל קבוצה</b>.</p>
-	<br/>
-	<p>יש לנו פחות? אפשר:</p>
-	<ul>
-		<li>לבדוק שינוי גדול, ולא שינוי עדין.</li>
-		<li>לבחור מדד מפורט יותר, למשל כמה מגילות נשארו.</li>
-		<li>להשלים בתצפית על שחקנים: אנליטיקס מראה איפה, ותצפית מראה למה.</li>
-	</ul>
-	<p class="medium">(החישוב: רמת מובהקות 5%, עוצמה 80%.)</p>
+	<p>מריצים שוב את אותה בדיקה, הפעם עם סינון לפי gameVariant.</p>
 </section>
 
 <section>
