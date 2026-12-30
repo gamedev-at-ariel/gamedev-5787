@@ -331,7 +331,7 @@ public void TakeHit(GameObject guard) {
     else
         onDeath.Invoke();
 }</code></pre>
-	<p class="smaller"><b>למה לא להשתמש ב-<code dir="ltr">onHit</code> הקיים?</b> כי הוא מחזיר את השחקן להתחלה <b>לפני</b> שהקוד שלנו נקרא. כל התפיסות היו נרשמות בנקודת ההתחלה.</p>
+	<!--p class="smaller"><b>למה לא להשתמש ב-<code dir="ltr">onHit</code> הקיים?</b> כי הוא מחזיר את השחקן להתחלה <b>לפני</b> שהקוד שלנו נקרא. כל התפיסות היו נרשמות בנקודת ההתחלה.</p-->
 	<p class="medium">(באותו אופן: <code dir="ltr">Damager</code> קורא ל-<code dir="ltr">TakeHit(gameObject)</code>, ול-<code dir="ltr">Collector</code> מוסיפים אירוע <code dir="ltr">onCollected</code> עם המגילה שנאספה.)</p>
 </section>
 
@@ -394,7 +394,7 @@ void Send(CustomEvent e) {
 	<br/>
 	<p class="green">תרגיל: שלחו בכוונה אירוע שבו <code dir="ltr">tileX</code> הוא מחרוזת. מצאו אותו, וקראו למה הוא נדחה.</p>
 	<br/>
-	<p class="medium">(הגרפים מתעדכנים אחרי שעה לפחות, וטבלאות ה-<span dir="ltr">SQL</span> כל שעה עד שעתיים. לכן מנתחים בשיעור הבא, אחרי שכולם שיחקו.)</p>
+	<p class="medium">(הגרפים מתעדכנים אחרי שעה לפחות, וטבלאות ה-<span dir="ltr">SQL</span> כל שעה עד שעתיים.)</p>
 </section>
 
 <section>
